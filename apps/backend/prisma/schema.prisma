@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  student
+  instructor
+  admin
+}
+
+enum ProgressStatus {
+  completed
+}
+
+model User {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  password    String
+  role        Role         @default(student)
+  createdAt   DateTime     @default(now())
+  courses     Course[]
+  enrollments Enrollment[]
+  progress    Progress[]
+}
+
+model Course {
+  id            Int          @id @default(autoincrement())
+  title         String
+  description   String       @db.Text
+  thumbnail     String
+  category      String
+  totalDuration Int          @default(0)
+  createdAt     DateTime     @default(now())
+  instructorId  Int
+  instructor    User         @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+  sections      Section[]
+  enrollments   Enrollment[]
+  progress      Progress[]
+}
+
+model Section {
+  id        Int      @id @default(autoincrement())
+  courseId  Int
+  title     String
+  order     Int
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+
+  @@unique([courseId, order])
+}
+
+model Lesson {
+  id             Int      @id @default(autoincrement())
+  sectionId      Int
+  title          String
+  order          Int
+  youtubeVideoId String
+  duration       Int      @default(0)
+  section        Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  progress       Progress[]
+
+  @@unique([sectionId, order])
+}
+
+model Enrollment {
+  id         Int      @id @default(autoincrement())
+  studentId  Int
+  courseId   Int
+  enrolledAt DateTime @default(now())
+  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+}
+
+model Progress {
+  id          Int            @id @default(autoincrement())
+  studentId   Int
+  courseId    Int
+  lessonId    Int
+  status      ProgressStatus @default(completed)
+  completedAt DateTime       @default(now())
+  student     User           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson      Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lessonId])
+}

@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply text-ink;
+  font-family: "Plus Jakarta Sans", "Segoe UI", "Helvetica Neue", sans-serif;
+  background: #fff;
+}
+
+.container-app {
+  @apply mx-auto w-full max-w-7xl px-4;
+}
+
+.btn-primary {
+  @apply rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brandDark;
+}
+
+.btn-outline {
+  @apply rounded-md border border-ink px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-100;
+}
