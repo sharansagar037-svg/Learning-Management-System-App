@@ -10,6 +10,8 @@ const cookieOptions = {
 
 if (nodeEnv === 'production') {
   cookieOptions.secure = true;
+  // Frontend (Vercel) and backend (Render) are cross-site.
+  cookieOptions.sameSite = 'none';
 }
 
 module.exports = { cookieOptions };

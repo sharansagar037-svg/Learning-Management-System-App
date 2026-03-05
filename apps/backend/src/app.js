@@ -25,8 +25,16 @@ app.use(cookieParser());
 app.use(
   cors({
     origin(origin, callback) {
-      const allowed = corsOrigin.split(',').map((item) => item.trim());
-      if (!origin || allowed.includes(origin)) {
+      const allowed = corsOrigin
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .map((item) => item.replace(/\/$/, ''));
+
+      const normalizedOrigin = (origin || '').replace(/\/$/, '');
+      const isVercelPreview = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(normalizedOrigin);
+
+      if (!origin || allowed.includes(normalizedOrigin) || isVercelPreview) {
         callback(null, true);
         return;
       }
